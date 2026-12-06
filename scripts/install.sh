@@ -3264,7 +3264,9 @@ try {
   const { service, gateway } = JSON.parse(require("fs").readFileSync(0, "utf8"));
   const port = gateway?.portSource === "service args" ? " " + gateway.port : "";
   const state = service?.runtime?.state;
-  if (process.platform === "linux" && service?.loaded === false && state === "active") console.log("verify");
+  if (process.platform === "darwin" && process.argv[1] === "bun" && service?.loaded === false && service.command) {
+    console.log(service.runtime?.status === "stopped" ? "stage" + port : "unknown");
+  } else if (process.platform === "linux" && service?.loaded === false && state === "active") console.log("verify");
   else if (service?.loaded !== true) console.log(service?.loaded === false ? "unloaded" : "unknown");
   else if (process.platform !== "linux" || state === "active" || state === "failed") console.log("restart" + port);
   else if (state === "activating" && service.runtime.subState === "auto-restart") console.log("verify");
@@ -3272,7 +3274,7 @@ try {
 } catch {
   console.log("unknown");
 }
-'
+' "$INSTALL_RUNTIME"
 }
 
 gateway_service_should_restart() {
